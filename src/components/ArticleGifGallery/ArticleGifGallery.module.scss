@@ -91,14 +91,6 @@
     }
   }
 
-  .playback {
-    margin-top: 0.6rem;
-    color: inherit;
-    font-size: 0.85rem;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
   @container (width < 840px) {
     .screens { --slot-count: 2; }
     .screen:nth-child(3) { display: none; }

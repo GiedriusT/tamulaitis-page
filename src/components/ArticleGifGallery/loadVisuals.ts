@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { imageMetadata } from 'astro/assets/utils';
 import { gifPreviewName } from '../../utils/gifPreview.js';
+import { SITE_URL } from '../../constants';
 
 type Image = { src: string; alt: string };
 
@@ -11,7 +12,8 @@ async function loadPreview({ src, alt }: Image) {
     throw new Error(`Missing ${preview} for ${src}. Run npm run gif-to-webp before building.`);
   });
   const { width, height } = await imageMetadata(data);
-  return { src, alt, preview, width, height };
+  const url = new URL(src, SITE_URL);
+  return { src: url.origin === SITE_URL ? url.pathname : src, alt, preview, width, height };
 }
 
 export async function loadVisuals(images: Image[]) {

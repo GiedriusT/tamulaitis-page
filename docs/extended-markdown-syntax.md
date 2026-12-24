@@ -182,9 +182,11 @@ Append `#gif-gallery` to the first URL in a group of consecutive GIFs. Keep all 
 
 Give each visual distinctive alt text. The preview generator uses it to name the first-frame WebP in `public/gif-previews/`. After adding or renaming visuals, run `npm run gif-to-webp` with ImageMagick installed and include the previews with the article. The build checks that each required preview exists.
 
-The gallery displays one to three animations according to its width. Click a thumbnail or press **1–9** to replace the least recently changed slot in the visible gallery closest to the centre of the screen. Clicking always targets that thumbnail's own gallery. Selecting an active thumbnail leaves the rotation unchanged.
+The gallery displays one to three animations according to its width. Click a thumbnail to replace the least recently changed slot. Keys **1–9** control the visible gallery closest to the centre of the screen. Selecting a playing clip again restarts it in place without changing the rotation. Tap repeatedly to retrigger it on the beat. Holding a key does not repeat.
 
-Animations unload offscreen and resume with the same selection. With reduced motion enabled, use **Play animations** to start playback.
+The browser downloads each playing GIF once and reuses its bytes for retriggers. Use same-origin URLs under `/images/` or an external host that permits cross-origin fetches.
+
+Animations unload offscreen and resume with the same selection. With reduced motion enabled, the gallery stays static until you select a thumbnail or press a number key.
 
 
 ## Article title

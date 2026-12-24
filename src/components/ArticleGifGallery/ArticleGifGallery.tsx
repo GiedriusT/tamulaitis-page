@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { resize, select } from './galleryState';
 import { registerShortcuts } from './galleryShortcuts';
 import styles from './ArticleGifGallery.module.scss';
@@ -16,20 +16,38 @@ function Preview({ visual }: { visual: Visual }) {
   return <img src={preview} alt={alt} width={width} height={height} loading="lazy" />;
 }
 
-// Mount a fresh overlay for each selection. Late responses cannot replace a
-// newer selection, and the WebP underneath stays visible if the GIF fails.
-function Animation({ src }: { src: string }) {
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
-  if (status === 'failed') return null;
-  return (
-    <img
-      src={src}
-      alt=""
-      hidden={status !== 'ready'}
-      onLoad={() => setStatus('ready')}
-      onError={() => setStatus('failed')}
-    />
-  );
+// Keep the bytes for the lifetime of the visible clip, across all retriggers.
+function Animation({ src, replay }: { src: string; replay: number }) {
+  const [blob, setBlob] = useState<Blob | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function download() {
+      const response = await fetch(src, { signal: controller.signal, credentials: 'omit' });
+      if (!response.ok) throw new Error(`GIF request failed (${response.status})`);
+      setBlob(await response.blob());
+    }
+    download().catch(error => {
+      if (!controller.signal.aborted) console.warn('Using static preview for', src, error);
+    });
+    return () => controller.abort();
+  }, [src]);
+
+  return blob && <Playback key={replay} blob={blob} />;
+}
+
+// A fresh URL gives the decoder its own timeline, even for the same bytes.
+function Playback({ blob }: { blob: Blob }) {
+  const [src, setSrc] = useState<string>();
+  const [ready, setReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const url = URL.createObjectURL(blob);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+
+  return <img src={src} alt="" hidden={!ready} onLoad={() => setReady(true)} />;
 }
 
 export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
@@ -40,7 +58,9 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
   const [paused, setPaused] = useState<boolean | null>(null);
 
   const choose = useCallback((index: number) => {
-    if (index < visuals.length) setSlots(previous => select(previous, index));
+    if (index >= visuals.length) return;
+    setPaused(false);
+    setSlots(previous => select(previous, index));
   }, [visuals.length]);
 
   useEffect(() => {
@@ -78,12 +98,12 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
   return (
     <div className={styles.gallery} ref={gallery} role="group" aria-label="Animated visuals">
       <div className={styles.screens} ref={screens} aria-live="polite">
-        {slots.map(({ index }) => {
+        {slots.map(({ index, replay }) => {
           const visual = visuals[index];
           return (
             <div className={styles.screen} key={visual.src} data-slot="">
               <Preview visual={visual} />
-              {visible && paused === false && <Animation src={visual.src} />}
+              {visible && paused === false && <Animation src={visual.src} replay={replay} />}
             </div>
           );
         })}
@@ -93,6 +113,7 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
           <button
             key={visual.src}
             type="button"
+            disabled={paused === null}
             aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
             aria-pressed={slots.some(slot => slot.index === index)}
             onClick={() => choose(index)}
@@ -102,9 +123,6 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
           </button>
         ))}
       </div>
-      <button type="button" className={styles.playback} hidden={paused === null} onClick={() => setPaused(!paused)}>
-        {paused ? 'Play animations' : 'Pause animations'}
-      </button>
     </div>
   );
 }

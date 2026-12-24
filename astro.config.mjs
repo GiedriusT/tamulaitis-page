@@ -20,6 +20,12 @@ export default defineConfig({
     }),
   },
   vite: {
+    // Mirror production's same-origin GIF paths for Blob playback in dev and preview.
+    server: {
+      proxy: {
+        '^/images/[\\w./-]+\\.gif$': { target: SITE_URL, changeOrigin: true },
+      },
+    },
     optimizeDeps: {
       exclude: ['fsevents'],
     },
