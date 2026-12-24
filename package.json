@@ -3,10 +3,10 @@
   "homepage": "https://tamulaitis.lt",
   "private": true,
   "version": "1.0.0",
-  "packageManager": "npm@10.9.9",
+  "packageManager": "npm@11.21.3",
   "type": "module",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "astro dev",
@@ -47,7 +47,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-transition-group": "^4.4.12",
     "eslint": "^10.17.0",

@@ -21,3 +21,4 @@ Here is the list of technical decisions and transformations the project went thr
 - Refactored `Remark / Rehype` system to use intermediate `MDX` files that enable them to output `React` components instead of raw HTML. Much cleaner and more maintainable code.
 - Upgraded the project through `Astro 4`, `6`, and `7`, `React 19`, and `TypeScript 6`.
 - Upgraded to Astro 7.5.3 and pinned Node.js 22.24.0 in `.nvmrc` for local development and CI. Kept TypeScript 6 because `@astrojs/check` and `typescript-eslint` do not yet support TypeScript 7. Kept Sass 1 because Vite 8.4.6 declares support for Sass 1 only.
+- Moved local development and CI to Node.js 26.15.1 with npm 11.21.3. Updated `@types/node` to match the runtime and set Node.js 26 as the minimum supported version.
