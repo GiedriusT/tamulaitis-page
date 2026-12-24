@@ -92,7 +92,7 @@ test('respects reduced motion, ignores text entry and keeps previews on failure'
   const { galleries, requests } = await openArticle(page, 1280);
   const gallery = galleries.first();
   await center(gallery);
-  await expect(gallery.getByRole('button')).toHaveCount(9);
+  await expect(gallery.locator('[aria-pressed]')).toHaveCount(9);
   expect(requests).toEqual([]);
   await page.keyboard.press('6');
   await expectSlots(gallery, [6, 2, 3]);
@@ -154,4 +154,121 @@ test('retriggering restarts only the chosen clip without fetching it again or ad
   await expectSlots(gallery, [5, 2, 3]);
   await page.keyboard.press('6');
   await expectSlots(gallery, [5, 6, 3]);
+});
+
+test('fullscreen isolates a clip, supports retriggers and restores the original rotation', async ({ page, browserName }) => {
+  const { galleries } = await openArticle(page, 1280);
+  const gallery = galleries.first();
+  await center(gallery);
+  await page.keyboard.press('5');
+  await expectSlots(gallery, [5, 2, 3]);
+
+  const expand = gallery.getByRole('button', { name: /Rotating Akai fullscreen/ });
+  await expand.click();
+  const exit = gallery.getByRole('button', { name: 'Exit fullscreen' });
+  await expect(exit).toBeVisible();
+  if (browserName === 'chromium') {
+    await expect.poll(() => gallery.evaluate(root => document.fullscreenElement === root)).toBe(true);
+  }
+  await expect(gallery.locator('[data-slot]')).toHaveCount(1);
+  await expect(gallery.locator('[aria-pressed]:visible')).toHaveCount(0);
+  const preview = gallery.locator('[data-slot] img:first-child');
+  await expect(preview).toHaveAttribute('alt', /Rotating Akai/);
+  const clip = gallery.locator('[data-slot] img + img:visible');
+  await expect(clip).toHaveCount(1);
+  await expect.poll(() => clip.evaluate(img => {
+    const rect = img.getBoundingClientRect();
+    return rect.width === innerWidth && rect.height === innerHeight;
+  })).toBe(true);
+
+  await page.keyboard.press('9');
+  await expect(preview).toHaveAttribute('alt', /Only Squares/);
+  await expect(clip).toHaveAttribute('src', /^blob:/);
+  const original = await clip.getAttribute('src');
+  await page.keyboard.press('9');
+  await expect.poll(() => clip.getAttribute('src')).not.toBe(original);
+  await expect(exit).toHaveCSS('opacity', '0');
+  await page.mouse.move(20, 20);
+  await expect(exit).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Escape');
+  await expect(exit).toHaveCount(0);
+  await expectSlots(gallery, [5, 2, 3]);
+  await page.keyboard.press('7');
+  await expectSlots(gallery, [5, 7, 3]);
+});
+
+test('fullscreen falls back to filling the window when native fullscreen is unavailable', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }));
+  const { galleries } = await openArticle(page, 390);
+  const gallery = galleries.first();
+  await center(gallery);
+  await gallery.getByRole('button', { name: /fullscreen/ }).click();
+  await expect(gallery).toHaveCSS('position', 'fixed');
+  await page.keyboard.press('4');
+  await expect(gallery.locator('[data-slot] img:first-child')).toHaveAttribute('alt', /Surreal/);
+  await gallery.getByRole('button', { name: 'Exit fullscreen' }).click();
+  await expectSlots(gallery, [1]);
+});
+
+test('fullscreen triggers on mouse down only inside the bottom 30%', async ({ page }) => {
+  const { galleries } = await openArticle(page, 1280);
+  const gallery = galleries.first();
+  await center(gallery);
+  await gallery.getByRole('button', { name: /Rotating Akai fullscreen/ }).click();
+  const preview = gallery.locator('[data-slot] img:first-child');
+  await expect(preview).toHaveAttribute('alt', /Rotating Akai/);
+  const { width, height } = await gallery.evaluate(root => root.getBoundingClientRect().toJSON());
+
+  await page.mouse.click(1, Math.floor(height * 0.7) - 1);
+  await page.mouse.click(1, height - 1, { button: 'right' });
+  await expect(preview).toHaveAttribute('alt', /Rotating Akai/);
+  await page.mouse.move(width - 1, Math.ceil(height * 0.7));
+  await page.mouse.down();
+  await expect(preview).toHaveAttribute('alt', /Only Squares/);
+  await page.mouse.move(1, height - 1);
+  await page.mouse.up();
+  await expect(preview).toHaveAttribute('alt', /Only Squares/);
+  await page.mouse.click(1, height - 1);
+  await expect(preview).toHaveAttribute('alt', /Mondayjazz Logo/);
+});
+
+test.describe('fullscreen touch triggers', () => {
+  test.use({ hasTouch: true });
+
+  test('maps taps in both orientations, retriggers and accepts a second finger', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }));
+    const { galleries, requests } = await openArticle(page, 390);
+    const gallery = galleries.first();
+    await center(gallery);
+    await gallery.getByRole('button', { name: /fullscreen/ }).tap();
+    const exit = gallery.getByRole('button', { name: 'Exit fullscreen' });
+    await expect(exit).toHaveCSS('opacity', '0');
+    const preview = gallery.locator('[data-slot] img:first-child');
+    const clip = gallery.locator('[data-slot] img + img:visible');
+
+    await page.touchscreen.tap(195, 400);
+    await expect(preview).toHaveAttribute('alt', /Popart/);
+    await expect(clip).toHaveAttribute('src', /^blob:/);
+    const original = await clip.getAttribute('src');
+    const downloads = requests.length;
+    await page.touchscreen.tap(195, 400);
+    await expect.poll(() => clip.getAttribute('src')).not.toBe(original);
+    expect(requests).toHaveLength(downloads);
+    await expect(exit).toHaveCSS('opacity', '0');
+
+    await page.setViewportSize({ width: 900, height: 390 });
+    await page.touchscreen.tap(799, 330);
+    await expect(preview).toHaveAttribute('alt', /Rubiks Cube/);
+    await page.touchscreen.tap(800, 330);
+    await expect(preview).toHaveAttribute('alt', /Only Squares/);
+
+    await gallery.locator('[data-trigger-strip]').dispatchEvent('pointerdown', {
+      pointerType: 'touch', pointerId: 2, isPrimary: false, button: 0, clientX: 350, clientY: 330,
+    });
+    await expect(preview).toHaveAttribute('alt', /Surreal/);
+    await page.touchscreen.tap(450, 100);
+    await expect(exit).toHaveCSS('opacity', '1');
+    await exit.tap();
+    await expectSlots(gallery, [1, 2, 3]);
+  });
 });

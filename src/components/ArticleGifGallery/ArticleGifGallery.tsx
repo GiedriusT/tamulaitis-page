@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { resize, select } from './galleryState';
 import { registerShortcuts } from './galleryShortcuts';
+import { useGalleryFullscreen } from './useGalleryFullscreen';
 import styles from './ArticleGifGallery.module.scss';
 
 type Visual = {
@@ -57,11 +58,24 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState<boolean | null>(null);
 
+  const { solo, enter, exit, exitButton, chooseSolo, idle } = useGalleryFullscreen(gallery);
+  const fullscreen = solo !== null;
+
   const choose = useCallback((index: number) => {
     if (index >= visuals.length) return;
     setPaused(false);
-    setSlots(previous => select(previous, index));
-  }, [visuals.length]);
+    if (fullscreen) chooseSolo(index);
+    else setSlots(previous => select(previous, index));
+  }, [fullscreen, chooseSolo, visuals.length]);
+
+  function triggerClip(event: React.PointerEvent<HTMLDivElement>) {
+    // Accept every finger, including a second touch while the first is held.
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const index = Math.floor((event.clientX - left) * visuals.length / width);
+    choose(Math.min(index, visuals.length - 1));
+  }
 
   useEffect(() => {
     const root = gallery.current!;
@@ -69,6 +83,7 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
 
     // Read the same container queries that lay out the server-rendered previews.
     function updateLayout() {
+      if (fullscreen) return;
       const count = Number(getComputedStyle(stage).getPropertyValue('--slot-count'));
       setSlots(previous => resize(previous, Math.min(count, visuals.length)));
     }
@@ -85,7 +100,7 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
       visibility.disconnect();
       layout.disconnect();
     };
-  }, [choose, visuals.length]);
+  }, [choose, fullscreen, visuals.length]);
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -96,18 +111,67 @@ export default function ArticleGifGallery({ visuals }: { visuals: Visual[] }) {
   }, []);
 
   return (
-    <div className={styles.gallery} ref={gallery} role="group" aria-label="Animated visuals">
+    <div
+      className={styles.gallery}
+      ref={gallery}
+      role="group"
+      aria-label="Animated visuals"
+      tabIndex={fullscreen ? -1 : undefined}
+      data-fullscreen={fullscreen || undefined}
+      data-idle={fullscreen && idle || undefined}
+    >
       <div className={styles.screens} ref={screens} aria-live="polite">
-        {slots.map(({ index, replay }) => {
+        {(solo ?? slots).map((slot, position) => {
+          const { index, replay } = slot;
           const visual = visuals[index];
           return (
             <div className={styles.screen} key={visual.src} data-slot="">
               <Preview visual={visual} />
-              {visible && paused === false && <Animation src={visual.src} replay={replay} />}
+              {(fullscreen || visible) && paused === false && <Animation src={visual.src} replay={replay} />}
+              {!fullscreen && (
+                <button
+                  type="button"
+                  className={styles.expand}
+                  aria-label={`View ${visual.alt} fullscreen`}
+                  title="Fullscreen · Switch with 1–9"
+                  disabled={paused === null}
+                  onClick={() => {
+                    setPaused(false);
+                    enter(slot, position);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                  </svg>
+                </button>
+              )}
             </div>
           );
         })}
       </div>
+      {fullscreen && (
+        <div
+          aria-hidden="true"
+          className={styles.triggerStrip}
+          data-trigger-strip=""
+          onPointerDown={triggerClip}
+          onContextMenu={event => event.preventDefault()}
+        />
+      )}
+      {fullscreen && (
+        <button
+          type="button"
+          className={styles.exit}
+          ref={exitButton}
+          onClick={exit}
+          aria-label="Exit fullscreen"
+          title="Exit fullscreen (Esc)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      )}
       <div className={styles.thumbnails}>
         {visuals.map((visual, index) => (
           <button

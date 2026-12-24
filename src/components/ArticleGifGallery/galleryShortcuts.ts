@@ -13,6 +13,10 @@ function handleKey(event: KeyboardEvent) {
   let closest: Choose | undefined;
   let distance = Infinity;
   for (const [element, choose] of galleries) {
+    if (element.hasAttribute('data-fullscreen')) {
+      closest = choose;
+      break;
+    }
     const { top, bottom } = element.getBoundingClientRect();
     if (top >= innerHeight || bottom <= 0) continue;
     const offset = Math.abs((top + bottom - innerHeight) / 2);

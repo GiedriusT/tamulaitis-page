@@ -101,4 +101,83 @@
     .screen:nth-child(2) { display: none; }
     .thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+
+  .expand, .exit {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white;
+    background: rgb(0 0 0 / 60%);
+
+    svg {
+      width: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    &:focus-visible {
+      outline-color: white;
+    }
+  }
+
+  &[data-fullscreen] {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    margin: 0;
+    max-width: none;
+    background: black;
+    outline: none;
+
+    .thumbnails { display: none; }
+
+    .screens, .screen, .screen img:not([hidden]) {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .screens {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .triggerStrip {
+      position: absolute;
+      inset: 70% 0 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .exit {
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+    }
+
+    &[data-idle] {
+      cursor: none;
+
+      .exit:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    .screen:not(:hover) .expand:not(:focus-visible) {
+      opacity: 0;
+    }
+  }
+}
+
+html:has(.gallery[data-fullscreen]) {
+  overflow: hidden;
 }

@@ -186,7 +186,11 @@ The gallery displays one to three animations according to its width. Click a thu
 
 The browser downloads each playing GIF once and reuses its bytes for retriggers. Use same-origin URLs under `/images/` or an external host that permits cross-origin fetches.
 
-Animations unload offscreen and resume with the same selection. With reduced motion enabled, the gallery stays static until you select a thumbnail or press a number key.
+Use the expand button on a clip to show it fullscreen. Keys **1–9** switch or retrigger the fullscreen clip. The bottom 30% of the screen is an invisible row of equal-width triggers, one per thumbnail from left to right. Touch or click to trigger a clip immediately. Tap the same spot repeatedly to restart it on the beat.
+
+Move the pointer or tap above the trigger row to reveal the close button. Press **Escape** or use the close button to return to the original lineup and rotation.
+
+Animations unload offscreen and resume with the same selection. With reduced motion enabled, the gallery stays static until you select a thumbnail, expand a clip or press a number key.
 
 
 ## Article title
