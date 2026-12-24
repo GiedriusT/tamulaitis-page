@@ -28,17 +28,17 @@
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
     "astro": "^7.5.3",
-    "dotenv": "^17.4.2",
-    "glob": "^13.0.6",
-    "highlight.js": "^11.11.1",
-    "marked": "^18.0.0",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
+    "dotenv": "^18.0.10",
+    "glob": "^15.0.10",
+    "highlight.js": "^11.13.0",
+    "marked": "^18.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-transition-group": "^4.4.5",
     "rehype-raw": "^7.0.0",
-    "sass": "^1.99.0",
-    "unist-util-visit": "^5.1.0",
-    "uuid": "^13.0.0"
+    "sass": "^1.109.0",
+    "unist-util-visit": "^5.2.0",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -46,15 +46,15 @@
     "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.59.1",
-    "@types/node": "^25.6.0",
-    "@types/react": "^19.2.14",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
     "@types/react-transition-group": "^4.4.12",
-    "eslint": "^10.2.0",
+    "eslint": "^10.17.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
-    "tsx": "^4.23.15",
-    "typescript": "^6.0.2",
-    "typescript-eslint": "^8.58.2"
+    "lint-staged": "^17.7.1",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

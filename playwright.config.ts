@@ -4,7 +4,7 @@ dotenv.config();
 
 import { defineConfig, devices } from '@playwright/test';
 
-const VITE_PREVIEW_SERVER_PORT = process.env.VITE_PREVIEW_SERVER_PORT || 4321;
+const VITE_PREVIEW_SERVER_PORT = Number(process.env.VITE_PREVIEW_SERVER_PORT || 4321);
 const VITE_PREVIEW_SERVER_URL = `http://localhost:${VITE_PREVIEW_SERVER_PORT}`;
 
 /**
@@ -70,9 +70,9 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
+  // Keep Astro in the foreground so Playwright can manage the preview process.
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: `npm run build && npm run preview -- --ignore-lock --port ${VITE_PREVIEW_SERVER_PORT}`,
     url: VITE_PREVIEW_SERVER_URL,
     reuseExistingServer: !process.env.CI,
   },
