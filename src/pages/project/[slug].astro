@@ -5,6 +5,8 @@ import ArticleHeader from '../../components/ArticleHeader/ArticleHeader.tsx';
 import ArticleVersion from '../../components/ArticleVersion/ArticleVersion.tsx';
 import ArticleImage from '../../components/ArticleImage/ArticleImage.tsx';
 import ArticleAnimatedStrip from '../../components/ArticleAnimatedStrip/ArticleAnimatedStrip.tsx';
+// MDX's components prop doesn't support client directives, so the Astro wrapper applies client:visible to the React gallery.
+import ArticleGifGallery from '../../components/ArticleGifGallery/ArticleGifGallery.astro';
 import ArticleImageGallery from '../../components/ArticleImageGallery/ArticleImageGallery.tsx';
 import ArticleCodeblock from '../../components/ArticleCodeblock/ArticleCodeblock.tsx';
 import ArticleSpotifyEmbed from '../../components/ArticleSpotifyEmbed/ArticleSpotifyEmbed.tsx';
@@ -47,6 +49,7 @@ if (!project || !markdownInstance) return new Response(null, { status: 404, head
       ArticleImage,
       ArticleAnimatedStrip,
       ArticleImageGallery,
+      ArticleGifGallery,
       ArticleCodeblock,
       ArticleSpotifyEmbed,
       ArticleBandcampEmbed,

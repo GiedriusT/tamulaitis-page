@@ -13,11 +13,12 @@ import https from 'https';
 import http from 'http';
 import { execSync } from 'child_process';
 import { glob } from 'glob';
+import { gifPreviewName } from '../src/utils/gifPreview.js';
 
 // Configuration
 const CONTENT_DIR = 'public/content';
 const OUTPUT_DIR = 'public/gif-previews';
-const GIF_REGEX = /!\[([^\]]*)\]\((https?:\/\/[^)]*\.gif)\)/g;
+const GIF_REGEX = /!\[([^\]]*)\]\((https?:\/\/[^)]*\.gif)(?:#[^)]*)?\)/g;
 
 /**
  * Ensure output directory exists
@@ -83,26 +84,6 @@ function convertGifToWebp(gifPath, webpPath) {
 }
 
 /**
- * Generate a safe filename from URL
- */
-function generateSafeFilename(url, alt) {
-  const urlPath = new URL(url).pathname;
-  const originalName = path.basename(urlPath, '.gif');
-  
-  // Use alt text if available, otherwise use URL-based name
-  let safeName = alt || originalName;
-  
-  // Replace unsafe characters
-  safeName = safeName
-    .replace(/[^a-zA-Z0-9\-_]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .toLowerCase();
-    
-  return safeName || 'unnamed';
-}
-
-/**
  * Parse README files and extract GIF URLs
  */
 async function parseReadmeFiles() {
@@ -149,11 +130,11 @@ async function processGifs() {
   let processed = 0;
   let failed = 0;
   
-  for (const { url, alt, projectName } of gifReferences) {
+  for (const { url, alt } of gifReferences) {
     try {
       console.log(`📥 Processing: ${alt || url}`);
       
-      const safeFilename = generateSafeFilename(url, alt);
+      const safeFilename = gifPreviewName(url, alt);
       const tempGifPath = path.join(OUTPUT_DIR, `temp_${safeFilename}.gif`);
       const webpPath = path.join(OUTPUT_DIR, `${safeFilename}.webp`);
       

@@ -1,0 +1,12 @@
+---
+import ArticleGifGallery from './ArticleGifGallery.tsx';
+import { loadVisuals } from './loadVisuals';
+
+interface Props {
+  imagesJson: string;
+}
+
+const visuals = await loadVisuals(JSON.parse(Astro.props.imagesJson));
+---
+
+<ArticleGifGallery visuals={visuals} client:visible={{ rootMargin: '300px' }} />

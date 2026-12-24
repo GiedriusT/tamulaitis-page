@@ -1,0 +1,112 @@
+@use '../../theme/variables';
+
+.gallery {
+  display: block;
+  container-type: inline-size;
+  margin: 0 auto 1.66rem;
+  max-width: 1080px;
+
+  .screens, .thumbnails {
+    display: grid;
+    gap: clamp(6px, 1cqi, 12px);
+  }
+
+  .screens {
+    --slot-count: 3;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .screen {
+    position: relative;
+    align-self: center;
+    background: black;
+  }
+
+  img:not([hidden]) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .screen img + img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .thumbnails {
+    margin-top: clamp(12px, 2cqi, 22px);
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+
+  button {
+    cursor: pointer;
+    font: inherit;
+    border: 0;
+    padding: 0;
+    background: transparent;
+
+    &:focus-visible {
+      outline: 2px solid black;
+      outline-offset: 3px;
+    }
+  }
+
+  .thumbnails button {
+    position: relative;
+    align-self: center;
+
+    img {
+      opacity: 0.65;
+    }
+
+    &:hover img, &[aria-pressed='true'] img {
+      opacity: 1;
+    }
+
+    span {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      min-width: 1.5em;
+      line-height: 1.5;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: white;
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    &[aria-pressed='true'] {
+      outline: 3px solid variables.$color-accent;
+
+      span {
+        background: variables.$color-accent;
+      }
+
+      &:focus-visible {
+        outline-color: black;
+      }
+    }
+  }
+
+  .playback {
+    margin-top: 0.6rem;
+    color: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @container (width < 840px) {
+    .screens { --slot-count: 2; }
+    .screen:nth-child(3) { display: none; }
+  }
+
+  @container (width < 560px) {
+    .screens { --slot-count: 1; }
+    .screen:nth-child(2) { display: none; }
+    .thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+}

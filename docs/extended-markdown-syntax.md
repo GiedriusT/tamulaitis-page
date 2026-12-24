@@ -14,6 +14,7 @@ Table of contents:
   - [`#spin-on-scroll` (NOT IMPLEMENTED YET)](#spin-on-scroll-not-implemented-yet)
   - [`#floating`](#floating)
 - [Image galleries](#image-galleries)
+  - [Interactive GIF galleries](#interactive-gif-galleries)
 - [Article title](#article-title)
 - [Article version](#article-version)
 
@@ -167,6 +168,23 @@ A series of images wrapped in empty lines would be treated as gallery and conver
 ```
 
 Image galleries also support all flags defined in [Images section](#images).
+
+### Interactive GIF galleries
+
+Append `#gif-gallery` to the first URL in a group of consecutive GIFs. Keep all the images in one paragraph, with no blank lines between them. An unmarked group keeps the ordinary grid layout.
+
+```markdown
+![Fulgeance: Mondayjazz Logo](https://tamulaitis.lt/images/mondayjazz/fulgeance/fulgeance-mondayjazz-logo.gif#gif-gallery)
+![Fulgeance: Rotating Akai](https://tamulaitis.lt/images/mondayjazz/fulgeance/akai-rotating.gif)
+![Fulgeance: Overlaping Squares](https://tamulaitis.lt/images/mondayjazz/fulgeance/overlaping-squares.gif)
+![Fulgeance: Rotating Akai Surreal](https://tamulaitis.lt/images/mondayjazz/fulgeance/akai-surreal.gif)
+```
+
+Give each visual distinctive alt text. The preview generator uses it to name the first-frame WebP in `public/gif-previews/`. After adding or renaming visuals, run `npm run gif-to-webp` with ImageMagick installed and include the previews with the article. The build checks that each required preview exists.
+
+The gallery displays one to three animations according to its width. Click a thumbnail or press **1–9** to replace the least recently changed slot in the visible gallery closest to the centre of the screen. Clicking always targets that thumbnail's own gallery. Selecting an active thumbnail leaves the rotation unchanged.
+
+Animations unload offscreen and resume with the same selection. With reduced motion enabled, use **Play animations** to start playback.
 
 
 ## Article title
