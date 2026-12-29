@@ -50,6 +50,7 @@ jobs:
       with:
         name: dist
         path: dist/
+        include-hidden-files: true
         retention-days: 1
 
   deploy:
@@ -68,6 +69,7 @@ jobs:
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
       with:
         server: ${{ vars.ftp_server }}
+        protocol: ftps
         username: ${{ vars.ftp_username }}
         password: ${{ secrets.ftp_password }}
         local-dir: ./dist/

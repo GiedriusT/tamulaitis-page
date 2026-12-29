@@ -3,3 +3,4 @@ User-agent: *
 Disallow:
 
 Sitemap: https://tamulaitis.lt/sitemap-index.xml
+Sitemap: https://tamulaitis.lt/gen-art/sitemap-index.xml
