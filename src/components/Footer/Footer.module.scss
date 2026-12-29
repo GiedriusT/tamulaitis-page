@@ -33,13 +33,13 @@
   }
   
   .profileDescription {
-    /* max-width: 500px; */
+    max-width: 760px;
     margin-left: auto;
     margin-right: auto;
     /* text-align: justify; */
     font-size: 1.1rem;
     /* line-height: 1.6; */
-    font-weight: 100;
+    text-wrap: pretty;
   }
   
   .profileLinks {

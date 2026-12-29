@@ -8,16 +8,19 @@ body {
   width: 100%;
   height: 100%;
   font-family: variables.$font-family;
+  color: variables.$color-primary-text;
   background-color: variables.$color-primary-background;
-  line-height: 1.9;
-  letter-spacing: 0.5px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
   @media print {
     font-size: 12px;
   }
 }
 
 a {
-  color: black;
+  color: variables.$color-primary-text;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
   &:hover {
     text-decoration: none;
   }
@@ -27,6 +30,15 @@ p {
   font-size: variables.$font-size-regular;
   margin-block-end: 1.66em;
   font-weight: 400;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: variables.$font-family-heading;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 h1 {
