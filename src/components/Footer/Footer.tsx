@@ -7,9 +7,11 @@ import ContactButton from '../ContactButton/ContactButton';
 
 function Footer() {
   return (
-    <footer className={S.footerContainer}>
-      <div className={S.infoContainer}>
-        <div className={S.profilePictureContainer}>
+    <footer className={S.footerContainer} data-river>
+      {/* Drawn by footerRiver.ts */}
+      <canvas className={S.riverCanvas} aria-hidden="true" />
+      <div className={S.infoContainer} data-river-content>
+        <div className={S.profilePictureContainer} data-river-portrait>
           <img src="/giedrius-tamulaitis-profile-picture.jpg" alt={MY_NAME} />
         </div>
         <h3 className={S.profileTitle}>{MY_NAME}</h3>

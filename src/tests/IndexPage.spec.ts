@@ -78,4 +78,18 @@ test.describe('Index page', () => {
     ));
     await expect.poll(hasDrawing).toBe(true);
   });
+
+  test('footer has a sketch in the background', async ({ page }) => {
+    const footer = page.locator('footer');
+    await footer.scrollIntoViewIfNeeded();
+    const hasDrawing = () => footer.locator('canvas').evaluate((canvas: HTMLCanvasElement) => (
+      canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value > 0)
+    ));
+    await expect.poll(hasDrawing).toBe(true);
+    await expect(footer.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
+
+    // Photo is replaced with the one drawn by the sketch, but stays there for screen readers
+    await expect(footer.locator('[data-river-drawn]')).toHaveCount(1);
+    await expect(footer.getByRole('img', { name: MY_NAME })).toHaveCSS('opacity', '0');
+  });
 });

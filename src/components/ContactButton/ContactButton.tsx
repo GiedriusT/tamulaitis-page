@@ -15,7 +15,7 @@ function ContactButton({ footerVariation }: ContactButtonProps) {
   if (footerVariation) buttonClasses.push(S.footerVariation);
 
   return (
-    <a href={`mailto:${CONTACT_EMAIL}`} className={buttonClasses.join(' ')} title={t('contactButton.title')}>
+    <a href={`mailto:${CONTACT_EMAIL}`} className={buttonClasses.join(' ')} title={t('contactButton.title')} data-river-obstacle>
       <img className={S.screenIcon} src={mailIcon.src} alt={t('contactButton.text')} />
       <span className={S.screenText}>{t('contactButton.text')}</span>
       <span className={S.printText}>{CONTACT_EMAIL}</span>

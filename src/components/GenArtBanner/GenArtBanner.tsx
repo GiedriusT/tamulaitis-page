@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import S from './GenArtBanner.module.scss';
 import { GEN_ART_URL } from '../../constants';
 import { getTranslations } from '../../i18n/utils';
-import startRiverSketch from './riverSketch';
+import startRiverSketch, { BANNER_RIVER } from '../../utils/riverSketch';
 
 function GenArtBanner() {
   const t = getTranslations();
@@ -12,7 +12,7 @@ function GenArtBanner() {
 
   useEffect(() => {
     if (!bannerRef.current || !canvasRef.current || !textRef.current) return undefined;
-    return startRiverSketch(bannerRef.current, canvasRef.current, textRef.current);
+    return startRiverSketch(bannerRef.current, canvasRef.current, textRef.current, BANNER_RIVER);
   }, []);
 
   return (
