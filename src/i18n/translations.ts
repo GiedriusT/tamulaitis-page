@@ -11,6 +11,11 @@ export const ui = {
     'contactButton.title': `Contact me at ${CONTACT_EMAIL}`,
     'contactButton.text': 'Contact me',
 
+    'featuredProject.title': 'Featured project',
+    'featuredProject.tagline': 'first-person puzzle game that will make you deeply suspicious of your own mind',
+    'featuredProject.wishlistOn': 'Wishlist on',
+    'featuredProject.buyOn': 'Buy on',
+
     'projectList.title': 'Projects',
     'projectList.comingSoonText': 'Coming soon: my collaborations with MC Messiah, live visuals for Boogaloo and Mondayjazz parties, attempt to solve locomotion in VR, first computer programs written in Pascal on 386 computer, tracks made with FastTracker, recording studios in smelly basements, legendary Fresh Rice Crew and more VR game prototypes.',
 

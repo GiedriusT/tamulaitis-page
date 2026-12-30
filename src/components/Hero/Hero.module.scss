@@ -1,6 +1,5 @@
 .heroContainer {
-  height: 50vh;
-  max-height: 600px;
+  min-height: min(36vh, 420px);
   display: flex;
   justify-content: center;
   align-items: center;

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero/Hero';
+import FeaturedProject from '../components/FeaturedProject/FeaturedProject';
 import ProjectList from '../components/ProjectList/ProjectList';
 import { getIndexPageMetadata } from '../utils/metadata';
 import { getProjects } from '../utils/projects';
@@ -10,5 +11,6 @@ const projects = getProjects();
 
 <Layout {...getIndexPageMetadata()}>
   <Hero />
+  <FeaturedProject client:load />
   <ProjectList projects={projects} client:load />
 </Layout>

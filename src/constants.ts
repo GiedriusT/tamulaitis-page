@@ -8,6 +8,9 @@ export const SITE_URL = 'https://tamulaitis.lt';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/giedriustamulaitis';
 export const GITHUB_URL = 'https://github.com/GiedriusT';
 
+export const SHIL_STEAM_URL = 'https://store.steampowered.com/app/4028240/Shil/';
+export const SHIL_QUEST_STORE_URL = 'https://www.meta.com/experiences/shil/8099575933454051/';
+
 export const NOT_FOUND_PAGE_TITLE = 'Nothing found at this address!';
 export const NOT_FOUND_PAGE_ARTICLE = `# ${NOT_FOUND_PAGE_TITLE}\n\nPlease visit the [homepage](/) to find other interesting information.`;
 export const NOT_FOUND_SECRET_TITLE = NOT_FOUND_PAGE_TITLE;
