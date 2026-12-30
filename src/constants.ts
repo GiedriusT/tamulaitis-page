@@ -5,6 +5,7 @@ export const WHAT_I_DO = 'My fascination with technology and arts started when m
 export const WHAT_IS_THIS_PAGE = 'technology & art projects';
 export const CONTACT_EMAIL = 'giedrius@tamulaitis.lt';
 export const SITE_URL = 'https://tamulaitis.lt';
+export const GEN_ART_URL = `${SITE_URL}/gen-art`;
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/giedriustamulaitis';
 export const GITHUB_URL = 'https://github.com/GiedriusT';
 

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { getTranslations } from '../i18n/utils';
-import { MY_NAME, SHIL_QUEST_STORE_URL, SHIL_STEAM_URL } from '../constants';
+import { GEN_ART_URL, MY_NAME, SHIL_QUEST_STORE_URL, SHIL_STEAM_URL } from '../constants';
 
 const t = getTranslations();
 
@@ -64,5 +64,18 @@ test.describe('Index page', () => {
 
     const firstprojectLink = projectsSection.locator('a').first();
     await expect(firstprojectLink).toBeVisible();
+  });
+
+  test('generative art banner is placed after the first six projects and has a sketch', async ({ page }) => {
+    const banner = page.getByRole('link', { name: t('genArtBanner.title') });
+    await expect(banner).toHaveAttribute('href', GEN_ART_URL);
+    await expect(banner).toHaveAttribute('target', '_blank');
+    expect(await banner.evaluate((element) => [...element.parentElement!.children].indexOf(element))).toBe(6);
+
+    await banner.scrollIntoViewIfNeeded();
+    const hasDrawing = () => banner.locator('canvas').evaluate((canvas: HTMLCanvasElement) => (
+      canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value > 0)
+    ));
+    await expect.poll(hasDrawing).toBe(true);
   });
 });
